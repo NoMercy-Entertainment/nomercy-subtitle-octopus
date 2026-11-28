@@ -9,7 +9,12 @@ import { createWorker } from './worker-bridge';
 const transferredCanvases = new WeakSet<HTMLCanvasElement>();
 
 // A paused or seeking video presents no new frame, so these re-send the time.
-const CLOCK_EVENTS = ['seeked', 'ratechange', 'play', 'pause'] as const;
+const CLOCK_EVENTS = [
+	'seeked',
+	'ratechange',
+	'play',
+	'pause',
+] as const;
 const RESIZE_EVENTS = ['loadedmetadata', 'resize'] as const;
 const PROBE_SAMPLE_CAP = 20_000;
 const MAX_FRAME_STEP = 0.25;
@@ -60,9 +65,13 @@ export class LibassRenderer {
 		this.canvasParent.style.position = 'absolute';
 		this.canvasParent.style.pointerEvents = 'none';
 
-		const supplied = options.canvas && !transferredCanvases.has(options.canvas) ? options.canvas : null;
+		const supplied = options.canvas && !transferredCanvases.has(options.canvas)
+			? options.canvas
+			: null;
 		this.suppliedCanvas = supplied;
-		this.suppliedHome = supplied?.parentNode ? { parent: supplied.parentNode, next: supplied.nextSibling } : null;
+		this.suppliedHome = supplied?.parentNode
+			? { parent: supplied.parentNode, next: supplied.nextSibling }
+			: null;
 		this.canvas = supplied ?? document.createElement('canvas');
 		// The buffer is the video frame's size (see start()); the box follows the
 		// wrapper, which CanvasGeometry keeps on the player. Without this the
@@ -128,7 +137,9 @@ export class LibassRenderer {
 			width: shown.width || this.video.clientWidth,
 			height: shown.height || this.video.clientHeight,
 		};
-		const nav = typeof navigator === 'undefined' ? undefined : navigator as Navigator & { deviceMemory?: number };
+		const nav = typeof navigator === 'undefined'
+			? undefined
+			: navigator as Navigator & { deviceMemory?: number };
 		const tier = renderTierFor(nav?.deviceMemory, nav?.hardwareConcurrency, nav?.userAgent);
 		return renderSizeFor(video, box, globalThis.devicePixelRatio || 1, tier);
 	}
@@ -273,14 +284,18 @@ export class LibassRenderer {
 
 		if (this.probing && this.skewSamples.length < PROBE_SAMPLE_CAP)
 			this.skewSamples.push((metadata.mediaTime - this.video.currentTime) * 1000);
-		const step = this.lastMediaTime < 0 ? 0 : metadata.mediaTime - this.lastMediaTime;
+		const step = this.lastMediaTime < 0
+			? 0
+			: metadata.mediaTime - this.lastMediaTime;
 		this.lastMediaTime = metadata.mediaTime;
 		if (step > 0 && step <= MAX_FRAME_STEP) {
 			this.steps.push(step);
 			if (this.steps.length > STEP_WINDOW)
 				this.steps.shift();
 		}
-		let asked = metadata.mediaTime + (this.video.paused ? 0 : this.lead());
+		let asked = metadata.mediaTime + (this.video.paused
+			? 0
+			: this.lead());
 		if (!this.video.paused && step > 0 && asked < this.lastAsked)
 			asked = this.lastAsked;
 		this.lastAsked = asked;

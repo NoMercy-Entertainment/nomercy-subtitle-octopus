@@ -19,7 +19,9 @@ function workerDir(workerUrl: string): string {
 	}
 	catch {
 		const slash = workerUrl.lastIndexOf('/');
-		return slash >= 0 ? workerUrl.slice(0, slash + 1) : './';
+		return slash >= 0
+			? workerUrl.slice(0, slash + 1)
+			: './';
 	}
 }
 

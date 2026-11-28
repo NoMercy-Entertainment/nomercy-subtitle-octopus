@@ -17,4 +17,14 @@ export default antfu({
 		quotes: 'single',
 		semi: true,
 	},
+}, {
+	files: ['testing/**/*.mjs'],
+	rules: {
+		'antfu/no-top-level-await': 'off',
+		'no-console': 'off',
+		'node/prefer-global/buffer': 'off',
+		'node/prefer-global/process': 'off',
+		'style/max-statements-per-line': 'off',
+		'regexp/no-useless-assertions': 'off',
+	},
 });

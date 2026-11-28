@@ -28,7 +28,9 @@ function tierByCeilings(value: number | undefined, lowCeiling: number, mediumCei
 		return 'high';
 	if (value <= lowCeiling)
 		return 'low';
-	return value <= mediumCeiling ? 'medium' : 'high';
+	return value <= mediumCeiling
+		? 'medium'
+		: 'high';
 }
 
 // A Cast receiver or Android TV browser shares a TV box's small app heap (KMP: LOW at 256 MB)
@@ -66,7 +68,10 @@ export interface Size {
  * scaled down to the tier's budget. The video's own aspect is kept.
  */
 export function renderSizeFor(video: Size, box: Size, pixelRatio: number, tier: RenderTier): Size {
-	const own: Size = { width: Math.max(1, Math.round(video.width)), height: Math.max(1, Math.round(video.height)) };
+	const own: Size = {
+		width: Math.max(1, Math.round(video.width)),
+		height: Math.max(1, Math.round(video.height)),
+	};
 	if (!(box.width > 0) || !(box.height > 0) || !(pixelRatio > 0))
 		return own;
 

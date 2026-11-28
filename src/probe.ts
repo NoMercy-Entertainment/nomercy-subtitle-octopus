@@ -18,7 +18,12 @@ export function summarize(values: readonly number[]): Summary {
 
 	const sorted = [...values].sort((a, b) => a - b);
 	const at = (fraction: number): number => sorted[Math.ceil(fraction * sorted.length) - 1];
-	return { count: sorted.length, p50: at(0.5), p95: at(0.95), max: sorted[sorted.length - 1] };
+	return {
+		count: sorted.length,
+		p50: at(0.5),
+		p95: at(0.95),
+		max: sorted[sorted.length - 1],
+	};
 }
 
 export function formatProbeReport(report: ProbeReport): string {

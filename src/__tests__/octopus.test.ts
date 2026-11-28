@@ -36,8 +36,11 @@ class FakeWorker {
 	postMessage(message: SentMessage): void {
 		sent.push(message);
 		if ((message.type === 'nm:font' || message.type === 'nm:track') && !this.ready) {
-			for (const listener of this.listeners)
-				listener({ data: { type: 'nm:error', message: 'libass is not ready' } } as MessageEvent);
+			for (const listener of this.listeners) {
+				listener({
+					data: { type: 'nm:error', message: 'libass is not ready' },
+				} as MessageEvent);
+			}
 		}
 		else if (message.type === 'nm:track') {
 			this.loadedTrack = message.content as string;
@@ -57,8 +60,11 @@ class FakeWorker {
 	/** Answer as the real worker does once it holds a library and a renderer. */
 	announceReady(): void {
 		this.ready = true;
-		for (const listener of this.listeners)
-			listener({ data: { type: 'nm:ready' } } as MessageEvent);
+		for (const listener of this.listeners) {
+			listener({
+				data: { type: 'nm:ready' },
+			} as MessageEvent);
+		}
 	}
 }
 
@@ -94,12 +100,23 @@ async function settle(): Promise<void> {
 
 describe('nMSubtitleOctopus — the worker protocol', () => {
 	it.each([
-		['fetch', () => Promise.reject(new Error('network unavailable'))],
-		['response body', () => Promise.resolve({ ok: true, text: () => Promise.reject(new Error('body interrupted')) })],
+		[
+			'fetch',
+			() => Promise.reject(new Error('network unavailable')),
+		],
+		[
+			'response body',
+			() => Promise.resolve({
+				ok: true,
+				text: () => Promise.reject(new Error('body interrupted')),
+			}),
+		],
 	])('emits an error when the subtitle %s rejects', async (_stage, request) => {
 		vi.stubGlobal('fetch', vi.fn(request));
 		const errors: Error[] = [];
-		const player = new NMSubtitleOctopus({ video: makeVideoElement() });
+		const player = new NMSubtitleOctopus({
+			video: makeVideoElement(),
+		});
 		player.on('error', error => errors.push(error));
 
 		player.trackUrl('missing.ass');
@@ -220,7 +237,10 @@ describe('nMSubtitleOctopus — the worker protocol', () => {
 		})));
 
 		const ready = vi.fn();
-		const player = new NMSubtitleOctopus({ video: makeVideoElement(), trackContent: ASS });
+		const player = new NMSubtitleOctopus({
+			video: makeVideoElement(),
+			trackContent: ASS,
+		});
 		player.on('rendererReady', ready);
 		await settle();
 

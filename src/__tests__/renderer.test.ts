@@ -55,7 +55,9 @@ class FakeVideo extends EventTarget {
 
 	/** Present a frame: runs and clears the callbacks registered so far. */
 	present(mediaTime: number): void {
-		const due = [...this.frameCallbacks.entries()];
+		const due = [
+			...this.frameCallbacks.entries(),
+		];
 		this.frameCallbacks.clear();
 		for (const [, callback] of due)
 			callback(0, { mediaTime });
@@ -77,11 +79,17 @@ async function startRenderer(video: FakeVideo, extra: Partial<OctopusOptions> = 
 	const renderer = new LibassRenderer(
 		{ video: video as unknown as HTMLVideoElement, ...extra },
 		'worker.js',
-		{ onReady: () => {}, onError: () => {} },
+		{
+			onReady: () => {},
+			onError: () => {},
+		},
 	);
 	await renderer.start('[Script Info]', {});
-	for (const listener of listeners)
-		listener({ data: { type: 'nm:ready' } } as MessageEvent);
+	for (const listener of listeners) {
+		listener({
+			data: { type: 'nm:ready' },
+		} as MessageEvent);
+	}
 	return renderer;
 }
 
@@ -173,7 +181,14 @@ describe('the renderer clock with requestVideoFrameCallback', () => {
 		const video = makeVideo();
 		await startRenderer(video);
 
-		for (const t of [10, 10.042, 10.084, 10.126, 10.168, 10.21])
+		for (const t of [
+			10,
+			10.042,
+			10.084,
+			10.126,
+			10.168,
+			10.21,
+		])
 			video.present(t);
 		sent.length = 0;
 		video.present(10.262);
@@ -187,7 +202,19 @@ describe('the renderer clock with requestVideoFrameCallback', () => {
 		await startRenderer(video);
 		sent.length = 0;
 
-		for (const t of [10, 10.1, 10.2, 10.3, 10.4, 10.5, 10.52, 10.54, 10.56, 10.58, 10.6])
+		for (const t of [
+			10,
+			10.1,
+			10.2,
+			10.3,
+			10.4,
+			10.5,
+			10.52,
+			10.54,
+			10.56,
+			10.58,
+			10.6,
+		])
 			video.present(t);
 
 		const asked = times() as number[];
@@ -205,7 +232,12 @@ describe('the renderer clock with requestVideoFrameCallback', () => {
 		expect(times()).toEqual([10000, 12000]);
 	});
 
-	it.each(['seeked', 'ratechange', 'play', 'pause'])('sends the current time on %s so a paused video shows the right frame', async (name) => {
+	it.each([
+		'seeked',
+		'ratechange',
+		'play',
+		'pause',
+	])('sends the current time on %s so a paused video shows the right frame', async (name) => {
 		const video = makeVideo();
 		await startRenderer(video);
 		sent.length = 0;
@@ -219,7 +251,9 @@ describe('the renderer clock with requestVideoFrameCallback', () => {
 	it('stops listening and cancels the pending callback on dispose', async () => {
 		const video = makeVideo();
 		const renderer = await startRenderer(video);
-		const pending = [...video.frameCallbacks.keys()];
+		const pending = [
+			...video.frameCallbacks.keys(),
+		];
 
 		renderer.dispose();
 		sent.length = 0;
@@ -269,8 +303,22 @@ describe('the probe', () => {
 		video.currentTime = 10.06;
 		video.present(10.04);
 		for (const listener of listeners) {
-			listener({ data: { type: 'nm:probe', renderMs: 8, drew: true, dropped: 0 } } as MessageEvent);
-			listener({ data: { type: 'nm:probe', renderMs: 40, drew: true, dropped: 3 } } as MessageEvent);
+			listener({
+				data: {
+					type: 'nm:probe',
+					renderMs: 8,
+					drew: true,
+					dropped: 0,
+				},
+			} as MessageEvent);
+			listener({
+				data: {
+					type: 'nm:probe',
+					renderMs: 40,
+					drew: true,
+					dropped: 3,
+				},
+			} as MessageEvent);
 		}
 
 		const report = renderer.probeReport();
@@ -342,18 +390,26 @@ describe('the render size on a small, low-memory screen', () => {
 		vi.stubGlobal('navigator', { deviceMemory: 2, hardwareConcurrency: 4 });
 		const video = makeVideo();
 		showAt(video, 480, 270);
-		const renderer = new LibassRenderer({ video: video as unknown as HTMLVideoElement }, 'worker.js', { onReady: () => {}, onError: () => {} });
+		const renderer = new LibassRenderer({ video: video as unknown as HTMLVideoElement }, 'worker.js', {
+			onReady: () => {},
+			onError: () => {},
+		});
 		await renderer.start('[Script Info]', {});
 
 		showAt(video, 960, 540);
 		renderer.resize();
 		expect(sent.filter(m => m.type === 'nm:resize')).toHaveLength(0);
 
-		for (const listener of listeners)
-			listener({ data: { type: 'nm:ready' } } as MessageEvent);
+		for (const listener of listeners) {
+			listener({
+				data: { type: 'nm:ready' },
+			} as MessageEvent);
+		}
 
 		const resize = sent.filter(m => m.type === 'nm:resize');
-		expect(resize.map(m => [m.width, m.height])).toEqual([[1280, 720]]);
+		expect(resize.map(m => [m.width, m.height])).toEqual([
+			[1280, 720],
+		]);
 	});
 
 	it('sends the capped size again when the box changes', async () => {
@@ -375,7 +431,12 @@ describe('summarize', () => {
 	it('gives count, p50, p95 and max of a sample', () => {
 		const sample = Array.from({ length: 100 }, (_, i) => i + 1);
 
-		expect(summarize(sample)).toEqual({ count: 100, p50: 50, p95: 95, max: 100 });
+		expect(summarize(sample)).toEqual({
+			count: 100,
+			p50: 50,
+			p95: 95,
+			max: 100,
+		});
 	});
 
 	it('is all zero for an empty sample', () => {

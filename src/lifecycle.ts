@@ -14,11 +14,15 @@ function extension(url: string): string {
 	try {
 		const path = new URL(url, document.baseURI).pathname;
 		const dot = path.lastIndexOf('.');
-		return dot >= 0 ? path.slice(dot + 1).toLowerCase() : '';
+		return dot >= 0
+			? path.slice(dot + 1).toLowerCase()
+			: '';
 	}
 	catch {
 		const dot = url.lastIndexOf('.');
-		return dot >= 0 ? url.slice(dot + 1).split(/[?#]/)[0]!.toLowerCase() : '';
+		return dot >= 0
+			? url.slice(dot + 1).split(/[?#]/)[0]!.toLowerCase()
+			: '';
 	}
 }
 

@@ -71,7 +71,10 @@ beforeEach(() => {
 
 describe('worker events reach the public API', () => {
 	it('emits ready and fontsLoaded from the worker messages', async () => {
-		const player = new NMSubtitleOctopus({ video: makeVideo(), trackContent: ASS });
+		const player = new NMSubtitleOctopus({
+			video: makeVideo(),
+			trackContent: ASS,
+		});
 		const ready = vi.fn();
 		const fonts = vi.fn();
 		player.on('ready', ready);
@@ -87,7 +90,10 @@ describe('worker events reach the public API', () => {
 	});
 
 	it('wraps a cross-origin worker url in a blob worker', async () => {
-		vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:wrapped', revokeObjectURL: () => {} }));
+		vi.stubGlobal('URL', Object.assign(URL, {
+			createObjectURL: () => 'blob:wrapped',
+			revokeObjectURL: () => {},
+		}));
 		const player = new NMSubtitleOctopus({
 			video: makeVideo(),
 			trackContent: ASS,
@@ -106,7 +112,10 @@ describe('worker events reach the public API', () => {
 			}
 		});
 		const errors: Error[] = [];
-		const player = new NMSubtitleOctopus({ video: makeVideo(), trackContent: ASS });
+		const player = new NMSubtitleOctopus({
+			video: makeVideo(),
+			trackContent: ASS,
+		});
 		player.on('error', error => errors.push(error));
 		await settle();
 
@@ -126,7 +135,9 @@ describe('the render surface follows the video', () => {
 		Object.defineProperty(video, 'videoHeight', { configurable: true, value: 720 });
 		video.dispatchEvent(new Event('loadedmetadata'));
 
-		expect(sent.filter(m => m.type === 'nm:resize')).toEqual([{ type: 'nm:resize', width: 1280, height: 720 }]);
+		expect(sent.filter(m => m.type === 'nm:resize')).toEqual([
+			{ type: 'nm:resize', width: 1280, height: 720 },
+		]);
 		player.dispose();
 	});
 

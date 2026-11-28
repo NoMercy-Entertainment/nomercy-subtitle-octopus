@@ -174,7 +174,9 @@ export class NMSubtitleOctopus {
 		sweepOrphanCanvases(container);
 
 		// Patch 5: resolve URLs through basePath + isAbsolute classifier.
-		const resolvedSub = url ? resolveUrl(this.options.basePath, url) : '';
+		const resolvedSub = url
+			? resolveUrl(this.options.basePath, url)
+			: '';
 
 		// Inline content is the preferred path: the plugin already fetched it
 		// through the kit's authenticated pipeline.
@@ -201,7 +203,9 @@ export class NMSubtitleOctopus {
 			subtitle = await response.text();
 		}
 		catch (error) {
-			this.emitter.emit('error', error instanceof Error ? error : new Error(String(error)));
+			this.emitter.emit('error', error instanceof Error
+				? error
+				: new Error(String(error)));
 			return;
 		}
 		void this.mount(subtitle, id);
@@ -253,8 +257,11 @@ export class NMSubtitleOctopus {
 			await renderer.start(content, fonts);
 		}
 		catch (error) {
-			if (id === this.loadId)
-				this.emitter.emit('error', error instanceof Error ? error : new Error(String(error)));
+			if (id === this.loadId) {
+				this.emitter.emit('error', error instanceof Error
+					? error
+					: new Error(String(error)));
+			}
 			return;
 		}
 
@@ -265,7 +272,10 @@ export class NMSubtitleOctopus {
 	private async fetchFonts(): Promise<Record<string, ArrayBuffer>> {
 		const named = Object.entries(this.options.availableFonts ?? {});
 		const listed = (this.options.fonts ?? []).map(url => [url, url] as const);
-		const wanted = [...named, ...listed];
+		const wanted = [
+			...named,
+			...listed,
+		];
 
 		const loaded: Record<string, ArrayBuffer> = {};
 		await Promise.all(wanted.map(async ([name, url]) => {

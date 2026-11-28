@@ -33,6 +33,8 @@ export function isAbsoluteUrl(url: string): boolean {
 export function resolveUrl(basePath: string | undefined, url: string): string {
 	if (!url)
 		return '';
-	const raw = isAbsoluteUrl(url) ? url : (basePath ?? '') + url;
+	const raw = isAbsoluteUrl(url)
+		? url
+		: (basePath ?? '') + url;
 	return encodeURI(raw);
 }
